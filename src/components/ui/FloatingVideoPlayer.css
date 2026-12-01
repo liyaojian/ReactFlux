@@ -1,0 +1,81 @@
+.floating-video {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 300;
+  width: min(400px, calc(100vw - 32px));
+  border-radius: var(--border-radius-medium);
+  box-shadow: var(--shadow);
+  background-color: var(--color-bg-2);
+  border: 1px solid var(--color-border-2);
+  overflow: hidden;
+}
+
+.floating-video.with-audio-bar {
+  bottom: 200px;
+}
+
+.floating-video__header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.floating-video.dragging .floating-video__header {
+  cursor: grabbing;
+}
+
+/* Keep the iframe from swallowing pointer events while dragging */
+.floating-video.dragging .floating-video__body {
+  pointer-events: none;
+}
+
+.floating-video__title {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--color-text-1);
+}
+
+.floating-video__actions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.floating-video__iframe {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background-color: #000;
+}
+
+/* Collapse without unmounting so playback continues */
+.floating-video.collapsed .floating-video__body {
+  height: 0;
+  overflow: hidden;
+}
+
+.floating-video__placeholder {
+  display: block;
+  padding: 10px;
+  font-size: 12px;
+  color: var(--color-text-3);
+}
+
+@media screen and (max-width: 768px) {
+  .floating-video {
+    right: 8px;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    width: min(68vw, 320px);
+  }
+
+  .floating-video.with-audio-bar {
+    bottom: calc(180px + env(safe-area-inset-bottom));
+  }
+}

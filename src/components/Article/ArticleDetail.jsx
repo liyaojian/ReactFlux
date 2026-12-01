@@ -29,6 +29,7 @@ import {
   setFilterString,
   setFilterType,
 } from "@/store/contentState"
+import { openFloatingVideo } from "@/store/floatingVideoState"
 import { setCandidateTrack } from "@/store/mediaPlayerState"
 import { settingsState } from "@/store/settingsState"
 import { fetchAISummary, stripHtmlAndGetText } from "@/utils/ai"
@@ -36,6 +37,7 @@ import { generateReadableDate, generateReadingTime } from "@/utils/date"
 import { extractImageSources } from "@/utils/images"
 import { extractPlayableMediaCandidate } from "@/utils/media"
 import { IS_IOS_SAFARI } from "@/utils/platform"
+import { getYouTubePlaybackSnapshot, parseYouTubeEmbed, withYouTubeJsApi } from "@/utils/youtube"
 import "./ArticleDetail.css"
 import "./littlefoot.css"
 
@@ -289,6 +291,8 @@ const handleVideo = (node, playerOptions) => {
   )
 }
 
+const YOUTUBE_SNAPSHOT_TIMEOUT = 3000
+
 const isSafeIframeSrc = (src) => /^https?:\/\//i.test(src)
 const isValidCid = (cid) => /^[0-9]+$/.test(`${cid || ""}`)
 
@@ -454,7 +458,58 @@ const BilibiliIframe = ({ src, attribs }) => {
   )
 }
 
-const handleIframe = (node) => {
+const YouTubeIframe = ({ attribs, embed, entryId, mediaTitle, src }) => {
+  const { polyglot } = useStore(polyglotState)
+  const iframeRef = useRef(null)
+  const [isOpening, setIsOpening] = useState(false)
+
+  const { allowfullscreen, frameborder, ...restAttribs } = attribs || {}
+  const iframeTitle = restAttribs.title || "YouTube video"
+  const jsApiSrc = useMemo(() => withYouTubeJsApi(src), [src])
+
+  const handleOpenFloating = async () => {
+    setIsOpening(true)
+    const snapshot = await Promise.race([
+      getYouTubePlaybackSnapshot(iframeRef.current),
+      new Promise((resolve) => setTimeout(() => resolve(null), YOUTUBE_SNAPSHOT_TIMEOUT)),
+    ])
+    snapshot?.player?.pauseVideo?.()
+    setIsOpening(false)
+
+    openFloatingVideo({
+      entryId,
+      startTime: snapshot?.currentTime || embed.startTime,
+      title: mediaTitle || "",
+      videoId: embed.videoId,
+    })
+  }
+
+  return (
+    <>
+      <iframe
+        {...restAttribs}
+        ref={iframeRef}
+        allowFullScreen={allowfullscreen !== "false"}
+        frameBorder={frameborder || "0"}
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        src={jsApiSrc}
+        title={iframeTitle}
+        allow={
+          restAttribs.allow ||
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        }
+      />
+      <div className="youtube-floating-action">
+        <Button loading={isOpening} size="mini" type="outline" onClick={handleOpenFloating}>
+          {polyglot?.t("floating_video_open") || "Mini player"}
+        </Button>
+      </div>
+    </>
+  )
+}
+
+const handleIframe = (node, playerOptions) => {
   const src = node.attribs?.src
   if (!src || !isSafeIframeSrc(src)) {
     return null
@@ -467,21 +522,15 @@ const handleIframe = (node) => {
   const { allowfullscreen, frameborder, ...restAttribs } = node.attribs || {}
   const iframeTitle = restAttribs.title || "Embedded content"
 
-  // Check if it's a YouTube iframe
-  if (src.includes("youtube.com") || src.includes("youtube-nocookie.com")) {
+  const youTubeEmbed = parseYouTubeEmbed(src)
+  if (youTubeEmbed) {
     return (
-      <iframe
-        {...restAttribs}
-        allowFullScreen={allowfullscreen !== "false"}
-        frameBorder={frameborder || "0"}
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
+      <YouTubeIframe
+        attribs={node.attribs}
+        embed={youTubeEmbed}
+        entryId={playerOptions?.entryId}
+        mediaTitle={playerOptions?.mediaTitle}
         src={src}
-        title={iframeTitle}
-        allow={
-          restAttribs.allow ||
-          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        }
       />
     )
   }
@@ -540,7 +589,7 @@ const getHtmlParserOptions = (imageSources, togglePhotoSlider, playerOptions) =>
           return handleVideo(node, playerOptions)
         }
         case "iframe": {
-          return handleIframe(node)
+          return handleIframe(node, playerOptions)
         }
         case "table": {
           return handleContentTable(node)
@@ -663,8 +712,12 @@ const ArticleDetail = forwardRef((_, ref) => {
   const bilibiliLinkInfo = parseBilibiliVideoUrl(activeContent.url)
   const fallbackBilibiliSrc =
     !hasIframeTag && bilibiliLinkInfo ? buildBilibiliEmbedSrc(bilibiliLinkInfo) : ""
+  // YouTube embeds get the mini player instead, so the hint would only be noise there
+  const hasYouTubeIframe = /<iframe[^>]+src=["'][^"']*(youtube\.com|youtube-nocookie\.com)\//i.test(
+    activeContent.content || "",
+  )
   const isBackgroundAudioUnsupported =
-    mediaCandidateInfo.reason === "iframe-only" ||
+    (mediaCandidateInfo.reason === "iframe-only" && !hasYouTubeIframe) ||
     (Boolean(fallbackBilibiliSrc) && !mediaCandidateInfo.candidate)
   const { id: categoryId, title: categoryTitle } = activeContent.feed.category
   const { id: feedId, title: feedTitle } = activeContent.feed

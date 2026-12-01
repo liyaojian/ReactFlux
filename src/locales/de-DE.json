@@ -364,5 +364,13 @@
   "background_audio_switch_to_current": "Zu aktuellem Artikelmedium wechseln",
   "background_audio_unknown_title": "Hintergrund-Audio",
   "background_audio_unmute": "Ton an",
-  "background_audio_volume": "Lautstärke"
+  "background_audio_volume": "Lautstärke",
+  "floating_video_close": "Mini-Player schließen",
+  "floating_video_collapse": "Video ausblenden",
+  "floating_video_expand": "Video einblenden",
+  "floating_video_in_pip": "Wiedergabe im Bild-im-Bild-Fenster",
+  "floating_video_open": "Mini-Player",
+  "floating_video_pop_out": "Bild-im-Bild",
+  "floating_video_return": "Zurück zum Mini-Player",
+  "floating_video_unknown_title": "Video"
 }

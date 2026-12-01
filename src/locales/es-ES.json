@@ -364,5 +364,13 @@
   "background_audio_switch_to_current": "Cambiar al medio del artículo actual",
   "background_audio_unknown_title": "Audio en segundo plano",
   "background_audio_unmute": "Activar sonido",
-  "background_audio_volume": "Volumen"
+  "background_audio_volume": "Volumen",
+  "floating_video_close": "Cerrar minirreproductor",
+  "floating_video_collapse": "Ocultar vídeo",
+  "floating_video_expand": "Mostrar vídeo",
+  "floating_video_in_pip": "Reproduciendo en ventana de imagen en imagen",
+  "floating_video_open": "Minirreproductor",
+  "floating_video_pop_out": "Imagen en imagen",
+  "floating_video_return": "Volver al minirreproductor",
+  "floating_video_unknown_title": "Vídeo"
 }

@@ -364,5 +364,13 @@
   "background_audio_switch_to_current": "Switch to current article media",
   "background_audio_unknown_title": "Background audio",
   "background_audio_unmute": "Unmute",
-  "background_audio_volume": "Volume"
+  "background_audio_volume": "Volume",
+  "floating_video_close": "Close mini player",
+  "floating_video_collapse": "Hide video",
+  "floating_video_expand": "Show video",
+  "floating_video_in_pip": "Playing in picture-in-picture window",
+  "floating_video_open": "Mini player",
+  "floating_video_pop_out": "Pop out",
+  "floating_video_return": "Back to mini player",
+  "floating_video_unknown_title": "Video"
 }

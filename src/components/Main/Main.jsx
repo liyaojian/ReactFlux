@@ -6,6 +6,7 @@ import { Outlet, useLocation, useNavigate } from "react-router"
 import { addFeed } from "@/apis"
 import { ContextProvider } from "@/components/Content/ContentContext"
 import SettingsTabs from "@/components/Settings/SettingsTabs"
+import FloatingVideoPlayer from "@/components/ui/FloatingVideoPlayer"
 import GlobalAudioBar from "@/components/ui/GlobalAudioBar"
 import useAppData from "@/hooks/useAppData"
 import { polyglotState } from "@/hooks/useLanguage"
@@ -177,6 +178,7 @@ const Main = () => (
       <Outlet />
     </ContextProvider>
     <GlobalAudioBar />
+    <FloatingVideoPlayer />
     <SettingsModal />
     <AddFeedModal />
   </div>

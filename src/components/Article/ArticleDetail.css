@@ -33,6 +33,12 @@
   height: auto;
 }
 
+.article-body .youtube-floating-action {
+  display: flex;
+  justify-content: flex-end;
+  margin: -4px 0 10px;
+}
+
 .article-body figcaption {
   margin: 0 auto;
   color: var(--color-text-3);

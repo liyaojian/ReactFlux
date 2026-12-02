@@ -124,8 +124,23 @@ export const getStarredEntries = async (status = null, filterParams = {}) => {
   return apiClient.get(buildEntriesUrl(baseParams, extraParams))
 }
 
+// Miniflux updates all entries of one bulk status change in a single statement,
+// so they share the exact same changed_at. Entries read one by one have unique values.
+const removeBulkReadEntries = (entries) => {
+  const groupSizes = new Map()
+  for (const entry of entries) {
+    groupSizes.set(entry.changed_at, (groupSizes.get(entry.changed_at) ?? 0) + 1)
+  }
+  return entries.filter((entry) => groupSizes.get(entry.changed_at) === 1)
+}
+
+const MAX_HISTORY_REQUESTS = 50
+
 export const getHistoryEntries = async (filterParams = {}) => {
   const pageSize = getSettings("pageSize")
+  const orderDirection = getSettings("orderDirection")
+  const isDesc = orderDirection === "desc"
+  const cursorParam = isDesc ? "changed_before" : "changed_after"
 
   const baseParams = {
     baseUrl: "/v1/entries",
@@ -134,9 +149,49 @@ export const getHistoryEntries = async (filterParams = {}) => {
     status: "read",
   }
 
-  const extraParams = { ...filterParams }
+  const params = { ...filterParams }
+  const seenIds = new Set()
+  const entries = []
+  let total = 0
+  let exhausted = false
 
-  return apiClient.get(buildEntriesUrl(baseParams, extraParams))
+  // Keep fetching until a full page survives the bulk-read filter. Only whole
+  // seconds are evaluated, so a bulk group is never split across two requests.
+  for (let i = 0; i < MAX_HISTORY_REQUESTS && entries.length < pageSize; i++) {
+    const response = await apiClient.get(buildEntriesUrl(baseParams, params))
+    const rawEntries = response.entries ?? []
+    const unseenEntries = rawEntries.filter((entry) => !seenIds.has(entry.id))
+    if (i === 0) {
+      total = response.total
+    }
+
+    if (rawEntries.length < pageSize) {
+      exhausted = true
+      entries.push(...removeBulkReadEntries(unseenEntries))
+      break
+    }
+
+    const lastSecond = getTimestamp(rawEntries.at(-1).changed_at)
+    const completeEntries = unseenEntries.filter(
+      (entry) => getTimestamp(entry.changed_at) !== lastSecond,
+    )
+
+    if (completeEntries.length === 0) {
+      // No progress possible by whole seconds: evaluate the page and skip past that second
+      entries.push(...removeBulkReadEntries(unseenEntries))
+      params[cursorParam] = isDesc ? lastSecond : lastSecond + 1
+    } else {
+      for (const entry of completeEntries) {
+        seenIds.add(entry.id)
+      }
+      entries.push(...removeBulkReadEntries(completeEntries))
+      // Time filters are exclusive, so step back one second to refetch the last one in full
+      params[cursorParam] = isDesc ? lastSecond + 1 : lastSecond - 1
+    }
+  }
+
+  // Once exhausted the filtered count is exact; otherwise fall back to the raw total
+  return { total: exhausted ? entries.length : total, entries }
 }
 
 export const getCategoryEntries = async (

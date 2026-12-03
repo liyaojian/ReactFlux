@@ -1,32 +1,20 @@
 import { Button, Typography } from "@arco-design/web-react"
+import { IconRedo, IconUndo } from "@arco-design/web-react/icon"
 import { useStore } from "@nanostores/react"
 
-import useGlobalMediaPlayer from "@/hooks/useGlobalMediaPlayer"
+import useGlobalMediaPlayer, { DEFAULT_SEEK_OFFSET } from "@/hooks/useGlobalMediaPlayer"
 import { polyglotState } from "@/hooks/useLanguage"
 import useScreenWidth from "@/hooks/useScreenWidth"
 import { formatMediaTime, isSameTrack } from "@/utils/media"
 
 import "./GlobalAudioBar.css"
 
-const PLAYBACK_RATES = [1, 1.25, 1.5, 2]
-
 const GlobalAudioBar = () => {
   const { isBelowMedium } = useScreenWidth()
   const { polyglot } = useStore(polyglotState)
-  const { close, pause, play, seek, setMuted, setRate, setVolume, state, switchToTrack } =
-    useGlobalMediaPlayer()
+  const { close, pause, play, seek, state, switchToTrack } = useGlobalMediaPlayer()
 
-  const {
-    candidateTrack,
-    currentTime,
-    currentTrack,
-    duration,
-    errorMessage,
-    muted,
-    playbackRate,
-    status,
-    volume,
-  } = state
+  const { candidateTrack, currentTime, currentTrack, duration, errorMessage, status } = state
 
   if (!polyglot) {
     return null
@@ -55,6 +43,11 @@ const GlobalAudioBar = () => {
     })
   }
 
+  const seekBy = (delta) => {
+    const target = Math.max(0, currentTime + delta)
+    seek(effectiveDuration > 0 ? Math.min(target, effectiveDuration) : target)
+  }
+
   return (
     <section className={`global-audio-bar ${isBelowMedium ? "mobile" : "desktop"}`}>
       <div className="global-audio-bar__header">
@@ -78,23 +71,43 @@ const GlobalAudioBar = () => {
       )}
 
       <div className="global-audio-bar__playback">
-        <Button
-          disabled={!hasCurrentTrack}
-          size="mini"
-          type="primary"
-          onClick={() => {
-            if (status === "playing") {
-              pause()
-              return
-            }
+        <div className="global-audio-bar__controls">
+          <Button
+            disabled={!hasSeekRange}
+            icon={<IconUndo />}
+            size="mini"
+            aria-label={polyglot.t("background_audio_seek_backward", {
+              seconds: DEFAULT_SEEK_OFFSET,
+            })}
+            onClick={() => seekBy(-DEFAULT_SEEK_OFFSET)}
+          />
+          <Button
+            disabled={!hasCurrentTrack}
+            size="mini"
+            type="primary"
+            onClick={() => {
+              if (status === "playing") {
+                pause()
+                return
+              }
 
-            void play()
-          }}
-        >
-          {status === "playing"
-            ? polyglot.t("background_audio_pause")
-            : polyglot.t("background_audio_play")}
-        </Button>
+              void play()
+            }}
+          >
+            {status === "playing"
+              ? polyglot.t("background_audio_pause")
+              : polyglot.t("background_audio_play")}
+          </Button>
+          <Button
+            disabled={!hasSeekRange}
+            icon={<IconRedo />}
+            size="mini"
+            aria-label={polyglot.t("background_audio_seek_forward", {
+              seconds: DEFAULT_SEEK_OFFSET,
+            })}
+            onClick={() => seekBy(DEFAULT_SEEK_OFFSET)}
+          />
+        </div>
 
         <span className="global-audio-bar__time">
           {formatMediaTime(currentTime)} / {formatMediaTime(effectiveDuration)}
@@ -111,48 +124,6 @@ const GlobalAudioBar = () => {
         value={Math.min(currentTime, effectiveDuration || currentTime)}
         onChange={(event) => seek(Number(event.target.value) || 0)}
       />
-
-      <div className="global-audio-bar__footer">
-        <label className="global-audio-bar__volume-label" htmlFor="global-audio-volume">
-          {polyglot.t("background_audio_volume")}
-        </label>
-        <input
-          className="global-audio-bar__volume"
-          id="global-audio-volume"
-          max={1}
-          min={0}
-          step={0.05}
-          type="range"
-          value={muted ? 0 : volume}
-          onChange={(event) => {
-            const nextVolume = Number(event.target.value) || 0
-            setVolume(nextVolume)
-            if (nextVolume > 0 && muted) {
-              setMuted(false)
-            }
-          }}
-        />
-
-        <Button size="mini" type="secondary" onClick={() => setMuted(!muted)}>
-          {muted ? polyglot.t("background_audio_unmute") : polyglot.t("background_audio_mute")}
-        </Button>
-
-        <label className="global-audio-bar__rate-label" htmlFor="global-audio-rate">
-          {polyglot.t("background_audio_speed")}
-        </label>
-        <select
-          className="global-audio-bar__rate"
-          id="global-audio-rate"
-          value={playbackRate}
-          onChange={(event) => setRate(Number(event.target.value))}
-        >
-          {PLAYBACK_RATES.map((rate) => (
-            <option key={rate} value={rate}>
-              {rate}x
-            </option>
-          ))}
-        </select>
-      </div>
 
       {status === "error" && (
         <Typography.Text className="global-audio-bar__error" type="danger">

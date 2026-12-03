@@ -10,7 +10,7 @@ import {
 } from "@/store/mediaPlayerState"
 
 const SWITCH_TRACK_EVENT = "reactflux:background-audio-switch"
-const DEFAULT_SEEK_OFFSET = 10
+export const DEFAULT_SEEK_OFFSET = 10
 const SNAPSHOT_INTERVAL_SECONDS = 5
 
 const clearMediaSessionData = () => {
@@ -232,10 +232,13 @@ const useGlobalMediaPlayer = () => {
     mediaRef.current = media
     document.body.append(media)
 
+    // Volume and speed controls are not exposed, so reset any persisted values.
+    media.volume = 1
+    media.muted = false
+    media.playbackRate = 1
+    updatePlaybackState({ muted: false, playbackRate: 1, volume: 1 })
+
     const snapshot = mediaPlayerState.get()
-    media.volume = snapshot.volume
-    media.muted = snapshot.muted
-    media.playbackRate = snapshot.playbackRate
 
     const handleTimeUpdate = () => {
       const currentTime = Math.max(0, Number(media.currentTime) || 0)

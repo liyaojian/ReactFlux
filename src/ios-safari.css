@@ -18,6 +18,10 @@ html.ios-safari #root {
     padding-top: env(safe-area-inset-top);
   }
 
+  html.ios-pwa .sidebar-drawer .arco-menu-light {
+    padding-top: 0;
+  }
+
   html.ios-pwa .sidebar-drawer .menu-header {
     padding-top: 4px;
   }

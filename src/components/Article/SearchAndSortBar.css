@@ -4,7 +4,7 @@
   top: 0;
   align-items: center;
   z-index: 2;
-  background-color: rgb(var(--color-bg-1));
+  background-color: var(--color-bg-1);
   padding: 6px 0;
 }
 

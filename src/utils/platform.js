@@ -1,23 +1,42 @@
-const detectIOSSafari = () => {
+const detectIOSDevice = () => {
   if (globalThis.navigator === undefined) {
     return false
   }
 
   const { userAgent, platform, maxTouchPoints } = globalThis.navigator
-  const isIOSDevice =
-    /iPad|iPhone|iPod/.test(userAgent) || (platform === "MacIntel" && maxTouchPoints > 1)
-  const isSafari = /Safari/.test(userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(userAgent)
-
-  return isIOSDevice && isSafari
+  return /iPad|iPhone|iPod/.test(userAgent) || (platform === "MacIntel" && maxTouchPoints > 1)
 }
 
-export const IS_IOS_SAFARI = detectIOSSafari()
+const detectStandaloneMode = () => {
+  if (globalThis.navigator === undefined) {
+    return false
+  }
 
-export const IS_IOS_STANDALONE =
-  IS_IOS_SAFARI &&
-  (globalThis.matchMedia("(display-mode: standalone)").matches ||
-    globalThis.matchMedia("(display-mode: fullscreen)").matches ||
-    globalThis.navigator.standalone === true)
+  return (
+    globalThis.matchMedia?.("(display-mode: standalone)").matches ||
+    globalThis.matchMedia?.("(display-mode: fullscreen)").matches ||
+    globalThis.navigator.standalone === true
+  )
+}
+
+const detectIOSSafari = (isIOSDevice, isStandalone) => {
+  if (!isIOSDevice) {
+    return false
+  }
+
+  if (isStandalone) {
+    return true
+  }
+
+  const { userAgent } = globalThis.navigator
+  return /Safari/.test(userAgent) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(userAgent)
+}
+
+const IS_IOS_DEVICE = detectIOSDevice()
+
+export const IS_IOS_STANDALONE = IS_IOS_DEVICE && detectStandaloneMode()
+
+export const IS_IOS_SAFARI = detectIOSSafari(IS_IOS_DEVICE, IS_IOS_STANDALONE)
 
 export const initPlatformClass = () => {
   if (IS_IOS_SAFARI) {

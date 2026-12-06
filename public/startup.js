@@ -18,6 +18,16 @@
 
       doc.dataset.theme = isDark ? "dark" : "light"
       doc.style.colorScheme = isDark ? "dark" : "light"
+
+      var themeColor = isDark ? "#0C0A09" : "#FAFAF9"
+      var themeMetas = document.querySelectorAll('meta[name="theme-color"]')
+      if (themeMetas.length > 0) {
+        themeMetas[0].removeAttribute("media")
+        themeMetas[0].setAttribute("content", themeColor)
+        for (var index = 1; index < themeMetas.length; index += 1) {
+          themeMetas[index].remove()
+        }
+      }
     } catch {
       /* ignore */
     }

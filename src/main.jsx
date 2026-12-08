@@ -8,6 +8,7 @@ import "./index.css"
 import "./ios-safari.css"
 import router from "./routes"
 import { registerLanguages } from "./utils/highlighter"
+import initLayoutDebug from "./utils/layout-debug"
 import { initPlatformClass } from "./utils/platform"
 import registerServiceWorker from "./utils/service-worker"
 import applyStartupRedirect from "./utils/startup-redirect"
@@ -15,6 +16,7 @@ import "./theme.css"
 
 applyStartupRedirect()
 initPlatformClass()
+initLayoutDebug()
 registerServiceWorker()
 
 registerLanguages()

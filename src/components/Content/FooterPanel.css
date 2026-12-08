@@ -6,6 +6,12 @@
   padding: 8px 10px;
 }
 
+@media screen and (max-width: 768px) {
+  .entry-panel {
+    padding-bottom: max(8px, calc(env(safe-area-inset-bottom) - 14px));
+  }
+}
+
 .entry-panel .arco-btn-secondary {
   background-color: transparent;
 }

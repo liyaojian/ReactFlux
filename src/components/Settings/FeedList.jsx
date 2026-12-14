@@ -32,7 +32,7 @@ import { handleFeedRefresh, updateFeedStatus, useFeedOperations } from "@/hooks/
 import { polyglotState } from "@/hooks/useLanguage"
 import useScreenWidth from "@/hooks/useScreenWidth"
 import { dataState, setFeedsData } from "@/store/dataState"
-import { priorityFeedIdsState, togglePriorityFeed } from "@/store/priorityFeedsState"
+import { togglePriorityFeed } from "@/store/priorityFeedsState"
 import { settingsState } from "@/store/settingsState"
 import { generateRelativeTime } from "@/utils/date"
 import { filterByQuery } from "@/utils/kmp"
@@ -69,6 +69,7 @@ const tableDataState = computed(filteredFeedsState, (filteredFeeds) => {
     checked_at: feed.checked_at,
     crawler: feed.crawler,
     disabled: feed.disabled,
+    favorite: Boolean(feed.favorite),
     feed_url: feed.feed_url,
     hidden: feed.hide_globally,
     key: feed.id,
@@ -362,7 +363,6 @@ const FeedList = () => {
   const { showDetailedRelativeTime } = useStore(settingsState)
   const filterType = useStore(filterTypeState)
   const tableData = useStore(tableDataState)
-  const priorityFeedIds = useStore(priorityFeedIdsState)
   const { polyglot } = useStore(polyglotState)
   const tooltipLines = polyglot.t("search.tooltip").split("\n")
 
@@ -399,6 +399,7 @@ const FeedList = () => {
       siteUrl: feed.site_url,
       feedUrl: feed.feed_url,
       hidden: feed.hidden,
+      favorite: feed.favorite,
       disabled: feed.disabled,
       crawler: feed.crawler,
     })
@@ -486,7 +487,7 @@ const FeedList = () => {
       fixed: "right",
       width: 132,
       render: (_, record) => {
-        const isPriorityFeed = priorityFeedIds.includes(record.key)
+        const isPriorityFeed = Boolean(record.favorite)
         const priorityTooltip = polyglot.t(
           isPriorityFeed
             ? "feed_table.remove_priority_feed_tooltip"

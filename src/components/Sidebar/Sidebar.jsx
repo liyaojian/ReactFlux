@@ -58,7 +58,7 @@ import {
   setUnreadInfo,
   unreadTotalState,
 } from "@/store/dataState"
-import { priorityFeedIdsState, togglePriorityFeed } from "@/store/priorityFeedsState"
+import { togglePriorityFeed } from "@/store/priorityFeedsState"
 import { settingsState, updateSettings } from "@/store/settingsState"
 import {
   expandedCategoriesState,
@@ -266,8 +266,7 @@ const FeedMenuItem = ({
 }) => {
   const { showFeedIcon } = useStore(settingsState)
   const { polyglot } = useStore(polyglotState)
-  const priorityFeedIds = useStore(priorityFeedIdsState)
-  const isPriorityFeed = priorityFeedIds.includes(feed.id)
+  const isPriorityFeed = Boolean(feed.favorite)
 
   const navigate = useNavigate()
   const location = useLocation()
@@ -287,7 +286,10 @@ const FeedMenuItem = ({
             </div>
           </MenuItem>
 
-          <MenuItem key="toggle-priority-feed" onClick={() => togglePriorityFeed(feed.id)}>
+          <MenuItem
+            key="toggle-priority-feed"
+            onClick={() => togglePriorityFeed(feed.id, { useNotification: true })}
+          >
             <div className="settings-menu-item">
               <span>
                 {polyglot.t(
@@ -454,16 +456,11 @@ const PriorityFeedGroup = ({ onEditFeed, onRefreshFeed, onMarkAllAsReadFeed, onD
   const { showUnreadFeedsOnly } = useStore(settingsState)
   const { polyglot } = useStore(polyglotState)
   const filteredFeeds = useStore(filteredFeedsState)
-  const priorityFeedIds = useStore(priorityFeedIdsState)
   const priorityFeedsExpanded = useStore(priorityFeedsExpandedState)
 
   const visiblePriorityFeeds = useMemo(() => {
-    const priorityFeedIdSet = new Set(priorityFeedIds)
-
     return filteredFeeds
-      .filter(
-        (feed) => priorityFeedIdSet.has(feed.id) && (!showUnreadFeedsOnly || feed.unreadCount > 0),
-      )
+      .filter((feed) => feed.favorite && (!showUnreadFeedsOnly || feed.unreadCount > 0))
       .map((feed, index) => ({ feed, index }))
       .toSorted((itemA, itemB) => {
         if (itemB.feed.unreadCount !== itemA.feed.unreadCount) {
@@ -473,7 +470,7 @@ const PriorityFeedGroup = ({ onEditFeed, onRefreshFeed, onMarkAllAsReadFeed, onD
         return itemA.index - itemB.index
       })
       .map(({ feed }) => feed)
-  }, [filteredFeeds, priorityFeedIds, showUnreadFeedsOnly])
+  }, [filteredFeeds, showUnreadFeedsOnly])
 
   if (visiblePriorityFeeds.length === 0) {
     return null
@@ -836,6 +833,7 @@ const Sidebar = ({ scrollableNodeProps } = {}) => {
       siteUrl: feed.site_url,
       feedUrl: feed.feed_url,
       hidden: feed.hide_globally,
+      favorite: Boolean(feed.favorite),
       disabled: feed.disabled,
       crawler: feed.crawler,
     })

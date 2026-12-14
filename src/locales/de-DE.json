@@ -209,6 +209,7 @@
     "modal_edit_feed_feed_url_label": "URL des Feeds",
     "modal_edit_feed_feed_url_placeholder": "Bitte URL des Feeds eingeben",
     "modal_edit_feed_hidden_label": "Versteckt",
+    "modal_edit_feed_favorite_label": "Bevorzugter Feed",
     "modal_edit_feed_disabled_label": "Deaktiviert",
     "modal_edit_feed_crawler_label": "Originalinhalt herunterladen",
     "modal_edit_feed_crawler_tooltip": "Betrifft nur neu abgerufene Artikel",

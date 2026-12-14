@@ -20,7 +20,6 @@ import { authState, resetAuth } from "@/store/authState"
 import { resetContent } from "@/store/contentState"
 import { resetData } from "@/store/dataState"
 import { resetFeedIcons } from "@/store/feedIconsState"
-import { clearCurrentPriorityFeeds } from "@/store/priorityFeedsState"
 import { resetSettings, settingsState, updateSettings } from "@/store/settingsState"
 import { GITHUB_REPO_PATH } from "@/utils/constants"
 import "./Profile.css"
@@ -42,7 +41,6 @@ export default function Profile() {
       okButtonProps: { status: "danger" },
       onOk: () => {
         resetSettings()
-        clearCurrentPriorityFeeds()
       },
     })
   }

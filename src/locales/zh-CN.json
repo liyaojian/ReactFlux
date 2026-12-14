@@ -211,6 +211,7 @@
     "modal_edit_feed_feed_url_label": "订阅源 URL",
     "modal_edit_feed_feed_url_placeholder": "请输入订阅源 URL",
     "modal_edit_feed_hidden_label": "隐藏",
+    "modal_edit_feed_favorite_label": "特别关注",
     "modal_edit_feed_disabled_label": "禁用",
     "modal_edit_feed_crawler_label": "获取原文",
     "modal_edit_feed_crawler_tooltip": "仅影响新获取的文章",

@@ -18,7 +18,7 @@ export const addFeed = async (url, categoryId, isFullText) =>
 export const deleteFeed = async (id) => apiClient.raw(`/v1/feeds/${id}`, { method: "DELETE" })
 
 export const updateFeed = async (id, newDetails) => {
-  const { categoryId, title, siteUrl, feedUrl, hidden, disabled, isFullText } = newDetails
+  const { categoryId, title, siteUrl, feedUrl, hidden, disabled, isFullText, favorite } = newDetails
 
   return apiClient.put(`/v1/feeds/${id}`, {
     category_id: categoryId,
@@ -28,6 +28,7 @@ export const updateFeed = async (id, newDetails) => {
     hide_globally: hidden,
     disabled,
     crawler: isFullText,
+    favorite,
   })
 }
 

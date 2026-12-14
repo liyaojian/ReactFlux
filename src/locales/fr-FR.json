@@ -209,6 +209,7 @@
     "modal_edit_feed_feed_url_label": "URL du flux",
     "modal_edit_feed_feed_url_placeholder": "Veuillez saisir l'URL du flux",
     "modal_edit_feed_hidden_label": "Masqué",
+    "modal_edit_feed_favorite_label": "Flux prioritaire",
     "modal_edit_feed_disabled_label": "Désactivé",
     "modal_edit_feed_crawler_label": "Récupérer le contenu original",
     "modal_edit_feed_crawler_tooltip": "Seulement affecte les articles nouvellement récupérés",

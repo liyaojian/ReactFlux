@@ -76,6 +76,7 @@ const EditFeedModal = ({
       siteUrl: values.siteUrl?.trim(),
       feedUrl: values.feedUrl?.trim(),
       hidden: values.hidden,
+      favorite: values.favorite,
       disabled: values.disabled,
       isFullText: values.crawler,
     }
@@ -157,6 +158,16 @@ const EditFeedModal = ({
           field="hidden"
           initialValue={selectedFeed.hidden || selectedFeed.hide_globally}
           label={polyglot.t("feed_table.modal_edit_feed_hidden_label")}
+          rules={[{ type: "boolean" }]}
+          triggerPropName="checked"
+        >
+          <Switch />
+        </Form.Item>
+
+        <Form.Item
+          field="favorite"
+          initialValue={Boolean(selectedFeed.favorite)}
+          label={polyglot.t("feed_table.modal_edit_feed_favorite_label")}
           rules={[{ type: "boolean" }]}
           triggerPropName="checked"
         >

@@ -211,6 +211,7 @@
     "modal_edit_feed_feed_url_label": "Feed URL",
     "modal_edit_feed_feed_url_placeholder": "Please input feed URL",
     "modal_edit_feed_hidden_label": "Hidden",
+    "modal_edit_feed_favorite_label": "Priority feed",
     "modal_edit_feed_disabled_label": "Disabled",
     "modal_edit_feed_crawler_label": "Fetch original content",
     "modal_edit_feed_crawler_tooltip": "Only affects newly retrieved articles",
